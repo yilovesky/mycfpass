@@ -4,45 +4,25 @@ import subprocess
 import requests
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from huggingface_hub import hf_hub_download, upload_file
 
-# 配置文件根目录 (保持原样)
-OUTPUT_DIR = "/app/output"
+# 配置文件根目录
+OUTPUT_DIR = os.environ.get("DATA_DIR", "/data")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ✨ 注入：历史日志目录 (与 app.py 对齐)
 HISTORY_DIR = os.path.join(OUTPUT_DIR, "history_logs")
-if not os.path.exists(HISTORY_DIR): os.makedirs(HISTORY_DIR, exist_ok=True)
-
-# --- HF 数据集同步逻辑 (保持原样) ---
-HF_DATASET_ID = os.environ.get("HF_DATASET_ID") 
-HF_TOKEN = os.environ.get("HF_TOKEN")
+os.makedirs(HISTORY_DIR, exist_ok=True)
 
 # ✨ 锁死 CF 配置 (对齐 app.py)
 CF_TG_BASE_URL = os.environ.get("TG_PROXY_URL", "https://tgtgcf.yilovesky521.workers.dev")
 CF_SECRET_KEY = os.environ.get("TG_AUTH_KEY", "Sky315989021")
 
 def sync_from_cloud():
-    """✨ 物理拉取云端最新状态"""
-    if HF_TOKEN and HF_DATASET_ID:
-        try:
-            os.makedirs(OUTPUT_DIR, exist_ok=True)
-            # ✨ 注入：拉取列表新增 auto_strategy.json
-            for f in ["tasks_config.json", "auth_config.json", "auto_strategy.json"]:
-                try:
-                    hf_hub_download(repo_id=HF_DATASET_ID, filename=f, 
-                                    local_dir=OUTPUT_DIR, repo_type="dataset", token=HF_TOKEN)
-                except: pass # 容错：如果云端还没这个文件则跳过
-            print("[+] 云端时间表及策略同步完成")
-        except Exception as e: print(f"[!] 云端拉取失败: {e}")
+    print("[+] 本地模式，无需云端同步")
 
 def sync_to_cloud(local_full_path, repo_path):
-    if HF_TOKEN and HF_DATASET_ID:
-        try:
-            upload_file(path_or_fileobj=local_full_path, path_in_repo=repo_path, 
-                        repo_id=HF_DATASET_ID, repo_type="dataset", token=HF_TOKEN)
-        except: pass
+    return
 
-# ✨ 注入：自动化简报推送函数 (对齐 Web 面板策略)
 def auto_send_daily_report():
     """读取 Web 面板配置的策略并决定是否推送简报"""
     strategy_path = os.path.join(OUTPUT_DIR, "auto_strategy.json")

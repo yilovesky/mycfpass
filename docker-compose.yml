@@ -1,0 +1,26 @@
+services:
+  web:
+    image: ghcr.io/yilovesky/mycfpass:latest
+    container_name: mycfpass-web
+    ports:
+      - "7860:7860"
+    environment:
+      APP_ROLE: web
+      DATA_DIR: /data
+      WEB_ACCESS_CODE: admin123
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  scheduler:
+    image: ghcr.io/yilovesky/mycfpass:latest
+    container_name: mycfpass-scheduler
+    environment:
+      APP_ROLE: scheduler
+      DATA_DIR: /data
+      SCHEDULER_INTERVAL: 1800
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

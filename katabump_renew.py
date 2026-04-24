@@ -99,7 +99,7 @@ def run_auto_renew():
     login_url = "https://dashboard.katabump.com/auth/login"
     target_url = f"https://dashboard.katabump.com/servers/edit?id={server_id}"
     
-    OUTPUT_DIR = Path("/app/output")
+    OUTPUT_DIR = Path(str(Path(os.environ.get("DATA_DIR", "/data"))))
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     with SB(uc=True, xvfb=True, proxy=proxy if proxy else None) as sb:

@@ -1,4 +1,6 @@
 # config.py - 严格类定义版
+import os
+
 class BrowserConfig:
     headless = True
     user_agent = None
@@ -21,7 +23,7 @@ DEFAULT_BROWSER_CONFIG = BrowserConfig()
 DEFAULT_TURNSTILE_CONFIG = TurnstileConfig()
 DEFAULT_CAPTURE_CONFIG = CaptureConfig()
 
-SCREENSHOTS_DIR = "/app/output"
+SCREENSHOTS_DIR = os.environ.get("DATA_DIR", "/data")
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
 ]

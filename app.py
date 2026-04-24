@@ -5,29 +5,24 @@ import subprocess
 import time
 import requests
 from datetime import datetime, timedelta, timezone
-from huggingface_hub import hf_hub_download, upload_file, delete_file
 from collections import deque
 # ✨ 注入：引入自动刷新组件
 from streamlit_autorefresh import st_autorefresh
 
 # 配置文件路径锁定
-OUTPUT_DIR = "/app/output"
-if not os.path.exists(OUTPUT_DIR):
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+OUTPUT_DIR = os.environ.get("DATA_DIR", "/data")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 CONFIG_FILE = os.path.join(OUTPUT_DIR, "tasks_config.json")
 AUTH_FILE = os.path.join(OUTPUT_DIR, "auth_config.json")
 # ✨ 注入：自动化策略配置文件
 AUTO_STRATEGY_FILE = os.path.join(OUTPUT_DIR, "auto_strategy.json")
 HISTORY_DIR = os.path.join(OUTPUT_DIR, "history_logs")
-if not os.path.exists(HISTORY_DIR): os.makedirs(HISTORY_DIR, exist_ok=True)
+os.makedirs(HISTORY_DIR, exist_ok=True)
 
 # ✨ 锁死从系统环境变量获取的 CF 配置
 CF_TG_BASE_URL = os.environ.get("TG_PROXY_URL", "https://tgtgcf.yilovesky521.workers.dev")
 CF_SECRET_KEY = os.environ.get("TG_AUTH_KEY", "Sky315989021")
-
-HF_DATASET_ID = os.environ.get("HF_DATASET_ID") 
-HF_TOKEN = os.environ.get("HF_TOKEN")
 
 if 'cloud_sync_status' not in st.session_state:
     st.session_state.cloud_sync_status = "未就绪"
@@ -73,36 +68,13 @@ def send_daily_report(tasks):
     except: pass
 
 def sync_from_cloud():
-    if HF_TOKEN and HF_DATASET_ID:
-        for f_name in ["tasks_config.json", "auth_config.json", "auto_strategy.json", "error.png", "final_result.png"]:
-            try:
-                hf_hub_download(repo_id=HF_DATASET_ID, filename=f_name, 
-                                local_dir=OUTPUT_DIR, repo_type="dataset", token=HF_TOKEN)
-                st.session_state.cloud_sync_status = "同步成功"
-            except: 
-                st.session_state.cloud_sync_status = "同步异常"
+    st.session_state.cloud_sync_status = "本地模式"
 
 def sync_to_cloud(filename):
-    if HF_TOKEN and HF_DATASET_ID:
-        full_path = os.path.join(OUTPUT_DIR, filename)
-        if os.path.exists(full_path):
-            try:
-                upload_file(path_or_fileobj=full_path, path_in_repo=filename,
-                            repo_id=HF_DATASET_ID, repo_type="dataset", token=HF_TOKEN)
-                st.session_state.cloud_sync_status = "已上传"
-            except: 
-                st.session_state.cloud_sync_status = "上传失败"
+    st.session_state.cloud_sync_status = "本地已保存"
 
 def delete_from_cloud(repo_path):
-    if HF_TOKEN and HF_DATASET_ID:
-        try:
-            delete_file(path_in_repo=repo_path, repo_id=HF_DATASET_ID, 
-                        repo_type="dataset", token=HF_TOKEN)
-        except: pass
-
-if 'initialized' not in st.session_state:
-    sync_from_cloud()
-    st.session_state.initialized = True
+    return
 
 def load_auth():
     if os.path.exists(AUTH_FILE):

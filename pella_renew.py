@@ -10,7 +10,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from seleniumbase import SB
 from loguru import logger
-from huggingface_hub import upload_file
 
 # ==========================================
 # 1. TG 通知功能 (锁死对齐 CF 中转)
@@ -40,14 +39,6 @@ def send_tg_notification(status, message, photo_path=None):
         else:
             requests.post(f"{target_base}/sendMessage", data={'chat_id': chat_id, 'text': formatted_msg, 'parse_mode': 'Markdown'}, headers=headers, timeout=30)
     except Exception as e: logger.error(f"TG通知失败: {e}")
-
-# --- HF 同步工具 ---
-HF_DATASET_ID = os.environ.get("HF_DATASET_ID")
-HF_TOKEN = os.environ.get("HF_TOKEN")
-def sync_image_to_cloud(file_path):
-    if HF_TOKEN and HF_DATASET_ID and os.path.exists(file_path):
-        try: upload_file(path_or_fileobj=file_path, path_in_repo=os.path.basename(file_path), repo_id=HF_DATASET_ID, repo_type="dataset", token=HF_TOKEN)
-        except: pass
 
 # ==========================================
 # 2. 验证码提取 (✨ 核心修复：物理切换为基站爬虫模式)
@@ -127,7 +118,7 @@ def run_test():
     
     # 物理隔离存储
     account_prefix = email_addr.split('@')[0] if email_addr else "default"
-    OUTPUT_ROOT = Path(f"/app/output/pella_renew/{account_prefix}")
+    OUTPUT_ROOT = Path(f"/data/pella_renew/{account_prefix}")
     if OUTPUT_ROOT.exists(): shutil.rmtree(OUTPUT_ROOT)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     output_img = "final_result.png"; error_img = "error.png"

@@ -89,9 +89,9 @@ def run_auto_renew():
     target_server_url = f"https://betadash.lunes.host/servers/{server_id}"
 
     # 💡 核心修改：按账号建立独立文件夹并自动清理
-    # 路径格式：/app/output/LunesHost/账号名/
+    # 路径格式：/data/LunesHost/账号名/
     account_prefix = email.split('@')[0] if email else "default"
-    OUTPUT_DIR = Path(f"/app/output/LunesHost/{account_prefix}")
+    OUTPUT_DIR = Path(f"/data/LunesHost/{account_prefix}")
     
     if OUTPUT_DIR.exists():
         logger.info(f"🧹 正在自动清理 LunesHost 旧截图缓存...")
